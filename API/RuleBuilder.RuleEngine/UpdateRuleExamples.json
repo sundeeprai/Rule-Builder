@@ -1,0 +1,152 @@
+{
+  "examples": [
+    {
+      "name": "Example 1: Add prefix 'SE' to Market value",
+      "description": "Prefixes the Market field with 'SE'",
+      "updateJson": {
+        "updates": [
+          {
+            "target": "Transaction.Market",
+            "operation": "Prefix",
+            "sources": ["Transaction.Market"],
+            "prefix": "SE"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Example 2: Assign Transaction Reference4 to all Line Reference4",
+      "description": "Copies the value from Transaction.Reference4 to each TransactionLine.Reference4",
+      "updateJson": {
+        "updates": [
+          {
+            "target": "TransactionLines.Reference4",
+            "operation": "Assign",
+            "sources": ["Transaction.Reference4"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Example 3: Concatenate Reference1 and Reference2 into Reference4",
+      "description": "Combines Reference1 and Reference2 with no separator",
+      "updateJson": {
+        "updates": [
+          {
+            "target": "Transaction.Reference4",
+            "operation": "Concatenate",
+            "sources": ["Transaction.Reference1", "Transaction.Reference2"],
+            "separator": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "Example 4: Concatenate with separator",
+      "description": "Combines Reference1 and Reference2 with a dash separator",
+      "updateJson": {
+        "updates": [
+          {
+            "target": "Transaction.Reference4",
+            "operation": "Concatenate",
+            "sources": ["Transaction.Reference1", "Transaction.Reference2"],
+            "separator": "-"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Example 5: Multiple operations combined",
+      "description": "Demonstrates multiple operations in a single update rule",
+      "updateJson": {
+        "updates": [
+          {
+            "target": "Transaction.Market",
+            "operation": "Prefix",
+            "sources": ["Transaction.Market"],
+            "prefix": "SE"
+          },
+          {
+            "target": "Transaction.Reference4",
+            "operation": "Concatenate",
+            "sources": ["Transaction.Reference1", "Transaction.Reference2"],
+            "separator": "-"
+          },
+          {
+            "target": "TransactionLines[*].Reference4",
+            "operation": "Assign",
+            "sources": ["Transaction.Reference4"]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Example 6: Set static value",
+      "description": "Sets a static value to a field",
+      "updateJson": {
+        "updates": [
+          {
+            "target": "Transaction.Reference5",
+            "operation": "SetValue",
+            "value": "PROCESSED"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Example 7: Suffix operation",
+      "description": "Adds a suffix to a value",
+      "updateJson": {
+        "updates": [
+          {
+            "target": "Transaction.Reference1",
+            "operation": "Suffix",
+            "sources": ["Transaction.Reference1"],
+            "suffix": "_SUFFIX"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Example 8: Copy line value to transaction",
+      "description": "Note: This only works if there's at least one line, takes first line's value",
+      "remark": "This is a complex scenario - the current implementation applies to all lines, not individual line to transaction. Consider adding a specialized operation for this use case.",
+      "updateJson": {
+        "updates": [
+          {
+            "target": "Transaction.Reference4",
+            "operation": "SetValue",
+            "value": "See remarks - needs custom logic for line-to-transaction copy"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "description": "To use these examples in your UpdateRule entity:",
+    "steps": [
+      "1. Create an UpdateRule entity with RuleJson (condition) and UpdateJson (updates)",
+      "2. The RuleJson uses JsonLogic format to define when the rule should apply",
+      "3. The UpdateJson contains the 'updates' array as shown in the examples above",
+      "4. Call ApplyRuleResult<Transaction>(transaction, updateRule)",
+      "5. If RuleJson condition passes, the updates will be applied to the transaction"
+    ]
+  },
+  "operationTypes": {
+    "Prefix": "Adds a prefix to a source value: prefix + source",
+    "Suffix": "Adds a suffix to a source value: source + suffix",
+    "Assign": "Copies value from source to target: target = source",
+    "Concatenate": "Combines multiple source values: source1 + separator + source2 + ...",
+    "SetValue": "Sets a static value: target = value"
+  },
+  "targetSyntax": {
+    "Transaction field": "Transaction.PropertyName or just PropertyName",
+    "All transaction lines": "TransactionLines.PropertyName or TransactionLine.PropertyName",
+    "Examples": [
+      "Transaction.Reference4",
+      "Market",
+      "TransactionLines.Reference4",
+      "TransactionLine.Reference4"
+    ]
+  }
+}

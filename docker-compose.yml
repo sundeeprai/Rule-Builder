@@ -1,0 +1,63 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: rulebuilder-postgres
+    environment:
+      POSTGRES_DB: RuleBuilderDb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Welcome123
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - rulebuilder-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # .NET Core Web API (includes automatic migrations on startup)
+  api:
+    build:
+      context: ./API
+      dockerfile: Dockerfile
+    container_name: rulebuilder-api
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Host=postgres;Database=RuleBuilderDb;Username=postgres;Password=Welcome123
+      - ASPNETCORE_URLS=http://+:8080
+    ports:
+      - "5010:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - rulebuilder-network
+    restart: unless-stopped
+
+  # React UI
+  ui:
+    build:
+      context: ./UI
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:5010
+    container_name: rulebuilder-ui
+    ports:
+      - "5045:80"
+    depends_on:
+      - api
+    networks:
+      - rulebuilder-network
+    restart: unless-stopped
+
+networks:
+  rulebuilder-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
